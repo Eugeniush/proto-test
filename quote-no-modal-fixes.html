@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>New Quote · fixes A/B</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --g900:#181D27;--g700:#414651;--g600:#535862;--g500:#717680;--g400:#A4A7AE;--g300:#D5D7DA;--g200:#E9EAEB;--g100:#F5F5F5;--g50:#FAFAFA;
+  --b700:#004EEB;--b600:#155EEF;--b300:#84ADFF;--b200:#B2CCFF;--b100:#D1E0FF;--b50:#EFF4FF;--b25:#F5F8FF;
+  --ok:#079455;--ok50:#ECFDF3;--okb:#ABEFC6;--okt:#067647;
+  --sh-xs:0 1px 2px rgba(10,13,18,.05);--sh-lg:0 12px 16px -4px rgba(10,13,18,.08),0 4px 6px -2px rgba(10,13,18,.03);--ring:0 0 0 4px rgba(21,94,239,.15);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:20px;color:var(--g900);background:var(--g50);-webkit-font-smoothing:antialiased;min-width:1280px}
+button{font-family:inherit;cursor:pointer;color:inherit;background:none;border:0;font-size:14px}
+button:disabled{cursor:not-allowed}
+input,select{font-family:inherit;font-size:14px;color:var(--g900)}
+svg.i{width:20px;height:20px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.67;stroke-linecap:round;stroke-linejoin:round}
+svg.s{width:16px;height:16px}
+
+.top{height:64px;background:#fff;border-bottom:1px solid var(--g200);display:flex;align-items:center;padding:0 32px;gap:40px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.02em}
+.lm{width:32px;height:32px;border-radius:8px;background:var(--g900);display:grid;place-items:center;color:#fff}
+.nav{display:flex;gap:4px;flex:1}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 12px;font-size:12px;font-weight:500;color:var(--g700)}
+.nav a svg{color:var(--g500)}.nav a.on,.nav a.on svg{color:var(--b600)}
+.srch{display:flex;align-items:center;gap:8px;border:1px solid var(--g300);border-radius:8px;padding:8px 12px;width:240px;color:var(--g500);box-shadow:var(--sh-xs)}
+.av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#E9D7FE,#FDA29B)}
+.page{padding:0 32px 64px}
+.crumbs{display:flex;align-items:center;gap:12px;height:60px;font-weight:600;color:var(--g600)}
+.crumbs b{color:var(--g700);font-weight:600}.crumbs svg{color:var(--g400)}
+.ws{background:#fff;border:1px solid var(--g200);border-radius:16px;display:grid;grid-template-columns:300px 1fr;box-shadow:var(--sh-xs)}
+.lc{border-right:1px solid var(--g200);padding:20px}
+.lc h4{font-size:14px;font-weight:600;margin-bottom:16px}
+.kv{display:flex;justify-content:space-between;align-items:center;min-height:36px;gap:12px;color:var(--g700)}
+.kv>span:last-child{color:var(--g900);text-align:right}
+.badge{display:inline-flex;align-items:center;font-size:12px;font-weight:500;line-height:18px;border-radius:999px;padding:1px 8px;border:1px solid}
+.badge.ok{color:var(--okt);background:var(--ok50);border-color:var(--okb)}
+.wh{display:flex;align-items:flex-start;justify-content:space-between;padding:20px 20px 0}
+.cap{font-size:12px;font-weight:500;color:var(--g600);letter-spacing:.02em;text-transform:uppercase}
+.addr{font-size:18px;font-weight:600;line-height:28px;margin-top:4px}
+.tabs{display:flex;gap:4px;padding:0 20px;border-bottom:1px solid var(--g200);margin-top:12px}
+.tabs a{padding:8px 8px 12px;font-weight:600;color:var(--g500)}
+.tabs a.on{color:var(--b700);border-bottom:2px solid var(--b700)}
+.cols{display:grid;grid-template-columns:1fr 300px}
+.qcol{border-right:1px solid var(--g200);min-width:0}
+
+.btn{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;border-radius:8px;padding:8px 14px;border:1px solid var(--g300);background:#fff;color:var(--g700);box-shadow:var(--sh-xs);white-space:nowrap}
+.btn:hover:not(:disabled){background:var(--g50)}
+.btn:disabled{color:var(--g400);border-color:var(--g200);box-shadow:none}
+.btn.pri{background:var(--b600);border-color:var(--b600);color:#fff}.btn.pri:hover:not(:disabled){background:var(--b700)}
+.btn.pri:disabled{background:var(--b200);border-color:var(--b200);color:#fff}
+.btn.ai{border-color:var(--b300);color:var(--b700)}
+.btn.sm{padding:5px 10px;font-size:13px;line-height:18px}
+.btn.sm svg{width:16px;height:16px}
+
+/* quote header */
+.qh{display:flex;align-items:center;gap:12px;padding:16px 24px;border-bottom:1px solid var(--g200);position:relative}
+.qn{display:flex;align-items:center;gap:4px;min-width:0;position:relative;flex-shrink:0}
+.qn .t{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px;border-radius:6px;padding:4px 6px;margin:-4px -6px;cursor:text}
+.qn .t:hover{background:var(--g100)}
+.qn .t.ph{color:var(--g400);font-weight:500}
+.qn input{font-size:16px;font-weight:600;border:1px solid var(--b300);border-radius:6px;padding:3px 6px;outline:0;box-shadow:var(--ring);width:340px}
+.chev{width:28px;height:28px;display:grid;place-items:center;border-radius:6px;color:var(--g500)}
+.chev:hover{background:var(--g100)}
+.sp{flex:1}
+.kebab{width:32px;height:32px;display:grid;place-items:center;color:var(--g500);border-radius:6px}
+.flash{animation:fl 1.4s ease-out}
+@keyframes fl{0%{background:var(--b100)}100%{background:transparent}}
+
+.menu{position:absolute;background:#fff;border:1px solid var(--g200);border-radius:10px;box-shadow:var(--sh-lg);padding:4px;z-index:50;display:none}
+.menu.open{display:block}
+.mi{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 10px;border-radius:6px}
+.mi:hover{background:var(--g50)}
+.mi b{font-weight:500;display:block}.mi span{font-size:12px;color:var(--g600)}
+.mi.cur{background:var(--b25)}
+.mh{font-size:12px;font-weight:600;color:var(--g500);padding:8px 10px 4px}
+#qmenu{top:calc(100% - 6px);left:16px;width:340px}
+
+/* AI icon button + job type chip */
+.aib{width:32px;height:32px;display:grid;place-items:center;border-radius:8px;border:1px solid var(--b200);background:#fff;color:var(--b700);position:relative}
+.aib:hover{background:var(--b50)}
+.aib svg{width:18px;height:18px}
+.aib .nd{position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:var(--b600);border:2px solid #fff}
+.aib[data-tip]:hover::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#0C111D;color:#fff;font-size:12px;line-height:18px;font-weight:500;padding:6px 10px;border-radius:8px;white-space:nowrap;z-index:70;pointer-events:none}
+.aib.on::after{display:none}
+.ecx{width:32px;height:32px;display:grid;place-items:center;border-radius:8px;color:#D92D20;margin-left:6px}
+.ecx:hover{background:#FEF3F2}
+.ecx svg,.eok svg{width:18px;height:18px;stroke-width:2}
+.eok{width:36px;height:36px;display:grid;place-items:center;border-radius:8px;background:var(--b600);color:#fff;box-shadow:var(--sh-xs)}
+.eok:hover{background:var(--b700)}
+.jchip{height:32px;border:1px solid var(--g300);border-radius:8px;padding:0 30px 0 10px;font-weight:500;font-size:13px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23717680' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center;appearance:none;cursor:pointer;box-shadow:var(--sh-xs)}
+.jchip.ph{color:var(--g500);border-style:dashed}
+.jchip.hl{border-color:var(--b600);box-shadow:var(--ring);border-style:solid}
+.qno{font-size:12px;color:var(--g500);font-weight:500;margin-left:6px;white-space:nowrap}
+.vseg{display:flex;background:#1F242F;border-radius:8px;padding:2px;gap:2px;margin:6px 0 8px}
+.vseg a{flex:1;text-align:center;color:#CECFD2;font-size:12px;font-weight:500;padding:5px 6px;border-radius:6px;cursor:pointer}
+.vseg a.on{background:#fff;color:var(--g900)}
+
+/* Ask AI popover */
+.pop{position:absolute;top:calc(100% + 10px);left:0;width:360px;background:#fff;border:1px solid var(--g200);border-radius:12px;box-shadow:var(--sh-lg);padding:14px;z-index:60;display:none}
+.pop.open{display:block}
+.pop .ph1{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--b700);margin-bottom:8px}
+.pop .ph1 svg{width:16px;height:16px}
+.pop .ph1 .x{margin-left:auto;color:var(--g400);width:24px;height:24px;display:grid;place-items:center;border-radius:6px}
+.pop .ph1 .x:hover{background:var(--g100)}
+.sugg{font-size:15px;line-height:22px;font-weight:600;padding:10px 12px;background:var(--b25);border:1px solid var(--b100);border-radius:8px;transition:background .3s}
+.sugg.loading{color:transparent;background:linear-gradient(90deg,#F5F8FF 0%,#DCE6FF 45%,#F5F8FF 90%);background-size:200% 100%;animation:sh 1s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.pop .why{font-size:12px;line-height:18px;color:var(--g600);margin-top:8px}
+.pop .ft{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
+.pop .empty-s{font-size:13px;color:var(--g600);padding:4px 0}
+.upd{display:inline-block;font-size:11px;font-weight:600;color:var(--b700);background:var(--b50);border-radius:999px;padding:0 6px;margin-left:6px}
+
+.prog{display:flex;padding:20px 24px;background:var(--g50);border-bottom:1px solid var(--g200)}
+.st{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;position:relative}
+.st:not(:last-child)::after{content:"";position:absolute;top:12px;left:calc(50% + 14px);right:calc(-50% + 14px);height:2px;background:var(--g200)}
+.dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--g200);background:#fff;display:grid;place-items:center;z-index:1}
+.dot i{width:8px;height:8px;border-radius:50%;background:var(--g300)}
+.st.cur .dot{border-color:var(--b600);box-shadow:var(--ring)}.st.cur .dot i{background:var(--b600)}
+.st b{font-weight:600;color:var(--g700)}.st.cur b{color:var(--b700)}
+
+.card{margin:24px;border:1px solid var(--g200);border-radius:12px}
+.ch{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--g200);position:relative}
+.ch h3{font-size:16px;font-weight:600}
+.coll{width:32px;height:32px;border-radius:8px;background:var(--g50);display:grid;place-items:center;color:var(--g500)}
+#amenu{top:calc(100% - 6px);right:20px;width:320px}
+.empty{padding:40px 20px;text-align:center}
+.empty .ei{width:48px;height:48px;border-radius:10px;border:1px solid var(--g200);box-shadow:var(--sh-xs);display:grid;place-items:center;margin:0 auto 16px;color:var(--g700)}
+.empty b{display:block;font-size:16px;font-weight:600;margin-bottom:4px}
+.empty p{color:var(--g600);max-width:360px;margin:0 auto}
+.jsel{margin:16px auto 0;width:280px;text-align:left}
+.sel{width:100%;height:40px;border:1px solid var(--g300);border-radius:8px;padding:0 36px 0 12px;box-shadow:var(--sh-xs);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23717680' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;appearance:none;cursor:pointer}
+.sel.ph{color:var(--g500)}
+.sel.inline{height:32px;width:auto;border:0;box-shadow:none;padding:0 22px 0 6px;background-position:right 2px center;font-weight:500;text-align:right}
+.sel.inline:hover{background-color:var(--g100);border-radius:6px}
+.sec{padding:10px 20px 10px 44px;background:var(--g50);border-bottom:1px solid var(--g200);font-weight:600}
+.th,.tr{display:grid;grid-template-columns:1fr 70px 110px 110px;gap:12px;padding:0 20px 0 44px;align-items:center}
+.th{height:40px;font-size:12px;font-weight:500;color:var(--g600);border-bottom:1px solid var(--g200)}
+.tr{padding-top:14px;padding-bottom:14px;border-bottom:1px solid var(--g200)}
+.th div:nth-child(n+2),.tr div:nth-child(n+2){text-align:right}
+.tr .n{font-weight:500}.tr .m{font-size:12px;color:var(--g600)}
+.tr.new{animation:fl 1.4s ease-out}
+.tot{display:flex;justify-content:space-between;padding:14px 20px 14px 44px;background:var(--g50);font-weight:600;border-radius:0 0 12px 12px}
+
+.rp{padding:20px}
+.rp h4{font-size:14px;font-weight:600;margin-bottom:24px}
+.rp .cap{margin-bottom:8px}
+.rp .kv{min-height:40px}
+.muted{color:var(--g500)!important}
+
+.toast{position:fixed;top:16px;right:16px;width:400px;background:#fff;border:1px solid var(--g200);border-radius:12px;box-shadow:var(--sh-lg);padding:16px;display:none;gap:12px;z-index:200}
+.toast.show{display:flex}
+.toast .ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--ok);background:var(--ok50);outline:5px solid #F6FEF9;flex:none}
+.toast b{font-weight:600;display:block}.toast p{color:var(--g600)}
+.toast .acts{margin-top:8px;display:flex;gap:12px}
+.toast .acts button{font-weight:600;color:var(--b700)}
+.toast .x2{margin-left:auto;color:var(--g400);align-self:flex-start}
+
+.scn{position:fixed;left:16px;bottom:16px;z-index:300;background:#0C111D;color:#fff;border-radius:12px;padding:12px 14px;width:300px;font-size:12px;line-height:17px;box-shadow:var(--sh-lg)}
+.scn h5{font-size:12px;font-weight:600;margin-bottom:6px}
+.scn ul{color:#94969C;padding-left:14px;margin-bottom:8px}
+.scn .reset{color:#CECFD2;text-decoration:underline;font-size:12px}
+.scn .hide{float:right;color:#94969C;font-size:12px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="logo"><span class="lm"><svg class="i s" viewBox="0 0 24 24" style="fill:#fff;stroke:none"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg></span>Acme Corp</div>
+  <nav class="nav">
+    <a><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg>Home</a>
+    <a class="on"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3"/></svg>Customers</a>
+    <a><svg class="i" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-9-9 8-8z"/></svg>Operations</a>
+    <a><svg class="i" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Inventory</a>
+    <a><svg class="i" viewBox="0 0 24 24"><path d="m14 7 3-3 3 3-3 3M3 21l9-9"/></svg>Service</a>
+    <a><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>Finance</a>
+    <a><svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3"/></svg>Manager</a>
+  </nav>
+  <div class="srch"><svg class="i s" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</div>
+  <div class="av"></div>
+</header>
+
+<div class="page">
+  <div class="crumbs"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21H3z"/></svg><svg class="i s" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>All Customers<svg class="i s" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg><b>John Keller</b></div>
+  <div class="ws">
+    <aside class="lc">
+      <h4>Customer</h4>
+      <div class="kv"><b style="font-size:16px;font-weight:600">John Keller</b><span class="badge ok">Active</span></div>
+      <div class="kv"><span>Contact Type</span><span>Business</span></div>
+      <div class="kv"><span>Email</span><span>john.keller@example.com</span></div>
+      <div class="kv"><span>Mobile</span><span>+61 412 345 678</span></div>
+      <div class="kv"><span>Customer since</span><span>12/03/2026</span></div>
+    </aside>
+    <div>
+      <div class="wh">
+        <div><div class="cap">Selected property</div><div class="addr">364 Park Rd Regents Park Sydney, NSW 2143</div></div>
+        <div style="display:flex;gap:12px"><button class="btn ai"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>Ask AI</button><button class="btn"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New Job</button></div>
+      </div>
+      <div class="tabs"><a>Lead</a><a class="on">Quotes</a><a>Jobs</a><a>Invoices</a></div>
+      <div class="cols">
+        <div class="qcol">
+          <div class="qh" id="qh"></div>
+          <div class="prog">
+            <div class="st cur" id="st0"><span class="dot"><i></i></span><b>Draft</b></div>
+            <div class="st"><span class="dot"><i></i></span><b>Sent</b></div>
+            <div class="st"><span class="dot"><i></i></span><b>Approved</b></div>
+            <div class="st"><span class="dot"><i></i></span><b>Declined</b></div>
+            <div class="st"><span class="dot"><i></i></span><b>Expired</b></div>
+          </div>
+          <div class="card">
+            <div class="ch">
+              <span class="coll"><svg class="i s" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></span>
+              <h3>Line Items</h3><span class="sp"></span>
+              <button class="btn" id="addBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add Items<svg class="i s" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+              <div class="menu" id="amenu"></div>
+            </div>
+            <div id="li"></div>
+          </div>
+        </div>
+        <aside class="rp">
+          <h4>Details</h4>
+          <div class="cap">Manage</div>
+          <div class="kv"><span>Job Type</span><span id="dJt"></span></div>
+          <div class="kv"><span>Version</span><span>V1</span></div>
+          <div class="kv"><span>Amount</span><span id="dAmt"></span></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <div class="ic"><svg class="i s" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></div>
+  <div><b id="tT"></b><p id="tB"></p><div class="acts" id="tA"></div></div>
+  <button class="x2" onclick="hideToast()" aria-label="Close"><svg class="i s" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+</div>
+
+
+
+<script>
+const $=s=>document.querySelector(s);
+const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const IC={
+ spark:'<svg class="i" viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>',
+ chev:'<svg class="i s" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>',
+ aitext:'<svg class="i" viewBox="0 0 24 24"><path d="M2.5 20.5 8 5.5h1.6l5.5 15"/><path d="M4.6 15h8.4"/><path d="M18.5 1.8l1.1 3.1 3.1 1.1-3.1 1.1-1.1 3.1-1.1-3.1-3.1-1.1 3.1-1.1z" fill="currentColor" stroke="none"/><path d="M20.8 11.2l.55 1.45 1.45.55-1.45.55-.55 1.45-.55-1.45-1.45-.55 1.45-.55z" fill="currentColor" stroke="none"/></svg>',
+ check:'<svg class="i s" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></svg>',
+ ref:'<svg class="i s" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg>',
+ x:'<svg class="i s" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+ plus:'<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+ dots:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>',
+ box:'<svg class="i" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
+ list:'<svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>'
+};
+/* demo data */
+const JOB_TYPES=['Solar PV','Battery Storage','Solar PV + Battery','Inverter Replacement'];
+const CATALOG={
+ 'Solar PV':[{id:'lg',name:'LG Neon2 400W Solar Panel',t:'p',price:420,qty:16,w:400},{id:'se',name:'SolarEdge HD-Wave 6kW Inverter',t:'p',price:1800,qty:1},{id:'in',name:'Solar Panel Installation',t:'s',price:450,qty:1}],
+ 'Battery Storage':[{id:'pw',name:'Tesla Powerwall 3',t:'p',price:9990,qty:1,kwh:13.5},{id:'bs',name:'Tesla Backup Switch',t:'p',price:550,qty:1,backup:1},{id:'bi',name:'Battery Installation',t:'s',price:1200,qty:1}],
+ 'Solar PV + Battery':[{id:'lg',name:'LG Neon2 400W Solar Panel',t:'p',price:420,qty:16,w:400},{id:'pw',name:'Tesla Powerwall 3',t:'p',price:9990,qty:1,kwh:13.5},{id:'in',name:'Solar & Battery Installation',t:'s',price:1650,qty:1}],
+ 'Inverter Replacement':[{id:'fr',name:'Fronius Primo 5kW Inverter',t:'p',price:2100,qty:1,kwinv:5},{id:'ir',name:'Inverter Replacement Labour',t:'s',price:380,qty:1}]
+};
+const SIMILAR={ // names of similar quotes (what AI learns the style from)
+ 'Solar PV':['Solar PV — 6.6kW Rooftop','Solar PV — Residential Rooftop'],
+ 'Battery Storage':['Battery Storage — 13.5kWh','Battery Storage — Retrofit'],
+ 'Solar PV + Battery':['Solar PV + Battery — Rooftop Package','Solar PV + Battery — 6.6kW / 13.5kWh'],
+ 'Inverter Replacement':['Inverter Replacement — 5kW','Inverter Replacement — Warranty Claim']
+};
+const EXISTING={no:'Q-1048',name:'Solar PV — 6.6kW Rooftop',jt:'Solar PV',items:[]};
+
+let S;const H=location.hash.replace('#','').split('-');const V='B';const NONE=H[1]==='none';window.setO=o=>{location.hash=(o?'B-none':'B');location.reload()};
+function init(){
+ S={quotes:NONE?[]:[EXISTING],cur:null,editing:false,pop:false,popLoading:false,idx:0,lastSugg:'',seen:''};
+ hideToast();renderAll();
+}
+const Q=()=>S.cur;
+
+/* AI suggestion from job type + line items */
+function suggest(q,idx){
+ const it=q.items;
+ const kw=it.filter(i=>i.w).reduce((a,i)=>a+i.w*i.qty,0)/1000;
+ const kwh=it.filter(i=>i.kwh).reduce((a,i)=>a+i.kwh*i.qty,0);
+ const inv=it.find(i=>i.kwinv);
+ const backup=it.some(i=>i.backup);
+ const base=q.jt||'Quote';
+ const parts=[];
+ if(kw)parts.push(+kw.toFixed(1)+'kW');
+ if(kwh)parts.push(+kwh.toFixed(1)+'kWh');
+ if(inv)parts.push(inv.kwinv+'kW');
+ if(parts.length){
+  const v=[`${base} — ${parts.join(' / ')}${backup?' + Backup':''}`,`${base} — ${parts.join(' + ')} ${kw?'Rooftop':'Install'}`];
+  return v[idx%v.length];
+ }
+ if(q.jt){const l=SIMILAR[q.jt];return l[idx%l.length]}
+ return '';
+}
+
+/* header */
+function renderHeader(){
+ const q=Q();
+ const h=$('#qh');
+ let nameHTML;
+ if(!q){ nameHTML=NONE?`<span class="t ph" style="cursor:default">No quotes yet</span>`:`<span class="t" style="cursor:default">${EXISTING.name}</span>`; }
+ else if(S.editing){ nameHTML=`<input id="nmIn" value="${(q.name||'').replace(/"/g,'&quot;')}" placeholder="Add a Quote Name"><button class="ecx" id="nmX" aria-label="Cancel" data-tip="Cancel">${IC.x}</button><button class="eok" id="nmOk" aria-label="Save" data-tip="Save">${IC.check}</button>`; }
+ else nameHTML=`<span class="t ${q.name?'':'ph'}" id="nmT" title="Click to rename">${q.name||'Add a Quote Name'}</span>`;
+ const s=q?suggest(q,S.idx):'';
+ const fresh=q&&s&&S.seen&&s!==S.seen;
+ const multi=!S.editing&&(S.quotes.length>1||(!q&&!NONE));
+ h.innerHTML=`<div class="qn">${nameHTML}${multi?`<button class="chev" id="qsw" aria-label="Switch quote">${IC.chev}</button>`:''}
+   <div class="menu" id="qmenu"></div></div>
+  ${q&&!S.editing?`<div style="position:relative"><button class="aib ${S.pop?'on':''}" id="askBtn" data-tip="Suggest a name with AI" aria-label="Suggest a name with AI">${IC.aitext}${fresh?'<span class="nd"></span>':''}</button><div class="pop ${S.pop?'open':''}" id="pop"></div></div>
+`:''}
+  <span class="sp"></span>
+  ${(q||!NONE)?`<button class="kebab">${IC.dots}</button>`:''}
+  <button class="btn" id="newQ">${IC.plus}New Quote</button>
+  ${(q||!NONE)?`<button class="btn pri" disabled title="Available once the quote is approved">Convert</button>`:''}`;
+ $('#newQ').onclick=createQuote;
+ if(multi)$('#qsw').onclick=e=>{e.stopPropagation();drawSwitcher();$('#qmenu').classList.toggle('open')};
+ if(q){
+  if(S.editing){const i=$('#nmIn');i.focus();i.select();i.onkeydown=e=>{if(e.key==='Enter')saveName(i.value);if(e.key==='Escape'){S.editing=false;renderHeader()}};i.onclick=e=>e.stopPropagation();$('#nmX').onclick=e=>{e.stopPropagation();S.editing=false;renderHeader()};$('#nmOk').onclick=e=>{e.stopPropagation();saveName(i.value)};}
+  else $('#nmT').onclick=()=>{S.editing=true;S.pop=false;renderHeader()};
+  if(!S.editing)$('#askBtn').onclick=e=>{e.stopPropagation();S.pop=!S.pop;if(S.pop)S.seen=suggest(q,S.idx);renderHeader()};
+  if(S.pop)renderPop();
+ }
+}
+function renderPop(){
+ const q=Q();const s=suggest(q,S.idx);const p=$('#pop');p.onclick=e=>e.stopPropagation();
+ let body;
+ if(!s){
+  body=`<div class="empty-s">Choose a job type to get a suggestion.</div>
+  <select class="sel ph" id="pJt" style="margin-top:10px"><option value="" disabled selected>Select job type</option>${JOB_TYPES.map(t=>`<option>${t}</option>`).join('')}</select>`;
+ } else {
+  const why=q.items.length?`Based on this quote's line items and names of similar ${q.jt} quotes.`:`Based on names of similar ${q.jt} quotes. Updates as you add line items.`;
+  body=`<div class="sugg ${S.popLoading?'loading':''}">${s}</div><div class="why">${why} The name changes only when you click Use name.</div>
+  <div class="ft"><button class="btn sm" id="pRef">${IC.ref}Refresh</button><button class="btn pri sm" id="pUse">Use name</button></div>`;
+ }
+ p.innerHTML=`<div class="ph1">${IC.spark}Suggested name<button class="x" id="pX" aria-label="Close">${IC.x}</button></div>${body}`;
+ $('#pX').onclick=()=>{S.pop=false;renderHeader()};
+ if(!s){$('#pJt').onchange=e=>{setJt(e.target.value);S.pop=true;S.seen=suggest(Q(),S.idx);renderHeader()}}
+
+ if(s){
+  $('#pRef').onclick=()=>{S.popLoading=true;renderPop();setTimeout(()=>{S.popLoading=false;S.idx++;S.seen=suggest(q,S.idx);renderHeader()},600)};
+  $('#pUse').onclick=()=>{q.name=s;S.pop=false;renderHeader();$('#nmT').classList.add('flash')};
+ }
+}
+function saveName(v){S.editing=false;const q=Q();q.name=v.trim();renderHeader()}
+function drawSwitcher(){
+ const all=[...S.quotes];
+ $('#qmenu').innerHTML='<div class="mh">Quotes for this property</div>'+all.map(q=>`<button class="mi ${q===Q()||(!Q()&&q===EXISTING)?'cur':''}" onclick="pick('${q.no}')"><div><b>${q.name||(q.no+(q.jt?' · '+q.jt:''))}</b><span>${q.name?q.no+' · '+(q.jt||'No job type yet'):(q.jt?'No name yet':'No name or job type yet')}</span></div><span>Draft</span></button>`).join('');
+}
+window.pick=no=>{const q=S.quotes.find(x=>x.no===no);S.cur=q===EXISTING?null:q;S.pop=false;$('#qmenu')&&$('#qmenu').classList.remove('open');renderAll()};
+
+/* line items */
+function renderItems(newId){
+ const q=Q();const li=$('#li');const add=$('#addBtn');
+ if(!q&&NONE){li.innerHTML=`<div class="empty"><div class="ei">${IC.list}</div><b>No quotes for this property yet</b><p>Click <b style="display:inline">New Quote</b> to create the first one.</p></div>`;add.disabled=true;return}
+ if(!q){li.innerHTML=`<div class="empty"><div class="ei">${IC.list}</div><b>Existing quote</b><p>Click <b style="display:inline">New Quote</b> to start Ahmed's flow.</p></div>`;add.disabled=true;return}
+ add.disabled=!q.jt;add.title=q.jt?'':'Choose a job type in Details first';
+ 
+ if(!q.jt){
+  li.innerHTML=`<div class="empty"><div class="ei">${IC.list}</div><b>Choose a job type</b><p>Sets the milestones and the products to suggest.</p>
+   <div class="jsel"><select class="sel ph" id="jtSel"><option value="" disabled selected>Select job type</option>${JOB_TYPES.map(t=>`<option>${t}</option>`).join('')}</select></div></div>`;
+  $('#jtSel').onchange=e=>setJt(e.target.value);return;
+ }
+ if(!q.items.length){
+  li.innerHTML=`<div class="empty"><div class="ei">${IC.box}</div><b>No products added yet</b><p>Add manually, or from your catalog or a template.</p></div>`;return;
+ }
+ const row=i=>`<div class="tr ${i.id===newId?'new':''}"><div><div class="n">${i.name}</div></div><div>${i.qty}</div><div>${money(i.price)}</div><div>${money(i.price*i.qty)}</div></div>`;
+ const head=`<div class="th"><div>Name</div><div>Units</div><div>Unit Price</div><div>Total</div></div>`;
+ const p=q.items.filter(i=>i.t==='p'),s=q.items.filter(i=>i.t==='s');
+ let h='';
+ if(p.length)h+=`<div class="sec">Products</div>${head}${p.map(row).join('')}`;
+ if(s.length)h+=`<div class="sec">Services</div>${head}${s.map(row).join('')}`;
+ h+=`<div class="tot"><span>SUBTOTAL</span><span>${money(total(q))}</span></div>`;
+ li.innerHTML=h;
+}
+const total=q=>q.items.reduce((a,i)=>a+i.price*i.qty,0);
+function drawAddMenu(){
+ const q=Q();const left=CATALOG[q.jt].filter(c=>!q.items.find(i=>i.id===c.id));
+ $('#amenu').innerHTML='<div class="mh">From catalog · demo</div>'+(left.map(c=>`<button class="mi" onclick="addItem('${c.id}')"><div><b>${c.name}</b><span>${c.t==='p'?'Product':'Service'} · ${c.qty} unit${c.qty>1?'s':''}</span></div><span>${money(c.price)}</span></button>`).join('')||'<div class="mh" style="padding-bottom:8px">All demo items added</div>');
+}
+window.addItem=id=>{const q=Q();const c=CATALOG[q.jt].find(x=>x.id===id);q.items.push({...c});$('#amenu').classList.remove('open');
+ renderHeader();renderItems(id);renderDetails();toast('Line items added',`1 item — ${money(c.price*c.qty)}`)};
+function setJt(v){const q=Q();if(q.jt===v)return;q.jt=v;q.items=q.items.filter(i=>CATALOG[v].some(c=>c.id===i.id));S.idx=0;renderAll()}
+
+/* details */
+function renderDetails(){
+ const q=Q();
+ if(!q&&NONE){$('#dJt').innerHTML='<span class="muted">—</span>';$('#dAmt').textContent='—';return}
+ if(!q){$('#dJt').innerHTML=EXISTING.jt;$('#dAmt').textContent=money(8478.8);return}
+ $('#dJt').innerHTML=`<select class="sel inline ${q.jt?'':'ph'}" id="dSel">${q.jt?'':'<option value="" selected disabled>Select</option>'}${JOB_TYPES.map(t=>`<option ${t===q.jt?'selected':''}>${t}</option>`).join('')}</select>`;
+ $('#dSel').onchange=e=>setJt(e.target.value);
+ $('#dAmt').textContent=money(total(q));
+}
+
+/* create */
+let seq=1049;
+function createQuote(){
+ const q={no:'Q-'+seq++,name:'',jt:'',items:[]};
+ S.quotes.push(q);S.cur=q;S.editing=false;S.pop=false;S.idx=0;S.seen='';
+ renderAll();
+ toast('Quote created',q.no);
+}
+function renderAll(){const empty=!Q()&&NONE;document.querySelector('.prog').style.display=empty?'none':'';document.querySelector('.card .ch').style.display=empty?'none':'';renderHeader();renderItems();renderDetails()}
+
+/* toast */
+let tt;function toast(t,b,acts=[]){$('#tT').textContent=t;$('#tB').textContent=b;const a=$('#tA');a.innerHTML='';acts.forEach(([l,f])=>{const x=document.createElement('button');x.textContent=l;x.onclick=f;a.appendChild(x)});a.style.display=acts.length?'flex':'none';$('#toast').classList.add('show');clearTimeout(tt);tt=setTimeout(hideToast,6000)}
+window.hideToast=()=>$('#toast').classList.remove('show');
+
+$('#addBtn').onclick=e=>{e.stopPropagation();if(!Q()||!Q().jt)return;drawAddMenu();$('#amenu').classList.toggle('open')};
+document.addEventListener('click',()=>{document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open'));if(S.pop){S.pop=false;renderHeader()}});
+init();
+</script>
+</body>
+</html>
